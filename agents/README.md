@@ -10,6 +10,7 @@ this directory to `/factory-agents`.
 .claude-plugin/plugin.json   Claude's manifest; --plugin-dir needs it next to skills/
 skills/review/SKILL.md       judges a branch's diff before a merge
 skills/comment-review/SKILL.md  checks the comments a diff adds
+skills/unslop/SKILL.md       writing rules for commits, PR text, docs and comments
 schemas/review.json          the review skill's approve/changes output schema
 schemas/quick-review.json    the quick review's score and review output schema
 ```
@@ -25,7 +26,7 @@ schemas/quick-review.json    the quick review's score and review output schema
   flag.
 - **Codex.** The worker image links `/etc/codex/skills/factory` to
   `/factory-agents/skills`. Codex reads skills from `/etc/codex/skills`, so a
-  review run finds `review` and `comment-review` there without the
+  run finds `review`, `comment-review` and `unslop` there without the
   `--plugin-dir` flag. Codex has no plugin manifest, so it reads only `skills/`.
 
 The skills name no single harness's rules file. Each reads the repository's

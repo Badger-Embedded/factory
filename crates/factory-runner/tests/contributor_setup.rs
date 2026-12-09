@@ -36,16 +36,22 @@ fn agents_md_tells_the_agent_to_load_unslop() {
 #[test]
 fn both_unslop_paths_resolve_to_one_file() {
     let root = repo_root();
-    let scanned_by_codex = root.join(".agents/skills/unslop/SKILL.md");
-    let scanned_by_claude = root.join(".claude/skills/unslop/SKILL.md");
+    let bundled = fs::canonicalize(root.join("agents/skills/unslop/SKILL.md")).unwrap();
     assert!(
-        scanned_by_codex.is_file(),
-        ".agents/skills/unslop/SKILL.md must exist, the path Codex scans"
+        fs::symlink_metadata(root.join(".agents/skills/unslop"))
+            .unwrap()
+            .file_type()
+            .is_symlink(),
+        ".agents/skills/unslop must be a symlink to agents/skills/unslop"
     );
-    assert_eq!(
-        fs::canonicalize(&scanned_by_claude).unwrap(),
-        fs::canonicalize(&scanned_by_codex).unwrap(),
-        ".claude/skills/unslop must be a symlink that resolves to .agents/skills/unslop, so both \
-         agents load the one skill"
-    );
+    for path in [
+        ".agents/skills/unslop/SKILL.md",
+        ".claude/skills/unslop/SKILL.md",
+    ] {
+        assert_eq!(
+            fs::canonicalize(root.join(path)).unwrap(),
+            bundled,
+            "{path} must resolve to agents/skills/unslop/SKILL.md, so every agent loads the one skill"
+        );
+    }
 }

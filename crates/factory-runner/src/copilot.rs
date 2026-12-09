@@ -199,7 +199,7 @@ impl AgentBackend for CopilotAgent {
                 copilot.push(mcp_config(mcp));
             }
         }
-        // The image bakes the review skills at `/factory-agents` whether or not
+        // The image bakes the factory's skills at `/factory-agents` whether or not
         // the factory mounts its own copy there, so the flag always resolves and
         // the review wording can name the skill rather than a path.
         copilot.push("--plugin-dir".into());

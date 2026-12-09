@@ -19,18 +19,28 @@ fn agents_dir() -> PathBuf {
 }
 
 #[test]
-fn the_directory_ships_the_review_skills_and_schema() {
+fn the_directory_ships_the_skills_and_schemas() {
     let agents = agents_dir();
     for file in [
         ".claude-plugin/plugin.json",
         "skills/review/SKILL.md",
         "skills/comment-review/SKILL.md",
+        "skills/unslop/SKILL.md",
         "schemas/review.json",
         "schemas/quick-review.json",
         "README.md",
     ] {
         assert!(agents.join(file).is_file(), "agents is missing {file}");
     }
+}
+
+#[test]
+fn the_unslop_skill_is_a_regular_file() {
+    let meta = fs::symlink_metadata(agents_dir().join("skills/unslop/SKILL.md")).unwrap();
+    assert!(
+        meta.file_type().is_file(),
+        "the image COPY and the agents mount do not follow a symlink that leaves agents/"
+    );
 }
 
 #[test]
@@ -42,7 +52,7 @@ fn the_manifest_names_the_factory_plugin() {
 
 #[test]
 fn each_skill_declares_its_name() {
-    for name in ["review", "comment-review"] {
+    for name in ["review", "comment-review", "unslop"] {
         let skill =
             fs::read_to_string(agents_dir().join("skills").join(name).join("SKILL.md")).unwrap();
         assert!(
@@ -54,6 +64,7 @@ fn each_skill_declares_its_name() {
 
 #[test]
 fn no_bundled_skill_names_claude_md_as_the_only_rules_file() {
+    // unslop is left out: it names CLAUDE.md as a file to write, not the rules file to read.
     for name in ["review", "comment-review"] {
         let skill =
             fs::read_to_string(agents_dir().join("skills").join(name).join("SKILL.md")).unwrap();

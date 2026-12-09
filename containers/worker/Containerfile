@@ -33,7 +33,7 @@ RUN apt-get update \
 # The package goes to /opt/codex as released, with codex linked into PATH. The
 # build fails if the code-mode host is missing or the installed version does
 # not match CODEX_VERSION. /etc/codex/skills/factory points Codex at the
-# factory's review skills without the --plugin-dir flag Claude uses; the symlink
+# factory's skills without the --plugin-dir flag Claude uses; the symlink
 # resolves once the agents directory is copied below.
 ARG CODEX_VERSION=0.165.0
 ARG CODEX_ASSET=codex-package-x86_64-unknown-linux-musl
@@ -77,7 +77,7 @@ RUN curl -fsSL https://nixos.org/nix/install | sh -s -- --no-daemon \
 RUN curl -fsSL https://claude.ai/install.sh | bash \
     && claude --version
 
-# The factory's own skills. A reviewer run loads them with --plugin-dir; the
+# The factory's own skills. A run loads them with --plugin-dir; the
 # reviewed repository's skills still load alongside them.
 COPY --chown=worker:worker agents /factory-agents
 
