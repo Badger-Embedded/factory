@@ -63,8 +63,7 @@ fn each_skill_declares_its_name() {
 }
 
 #[test]
-fn no_bundled_skill_names_claude_md_as_the_only_rules_file() {
-    // unslop is left out: it names CLAUDE.md as a file to write, not the rules file to read.
+fn no_bundled_review_skill_names_claude_md_as_the_only_rules_file() {
     for name in ["review", "comment-review"] {
         let skill =
             fs::read_to_string(agents_dir().join("skills").join(name).join("SKILL.md")).unwrap();
