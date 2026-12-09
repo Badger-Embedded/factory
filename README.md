@@ -22,7 +22,7 @@ Run the browser tests with `nix develop -c just e2e`. They start their own serve
 | `FACTORY_IMPORT_PROJECTS` | `projects` | Directory of `<name>/project.toml` files to import once into the database. Read only on the first start of a database with no projects, then its files are deleted. Projects otherwise live in the database and are onboarded from the UI. |
 | `FACTORY_WORKERS` | unset | `podman` runs jobs in podman workers. Unset, jobs wait in `requested`. |
 | `FACTORY_PODMAN` | `podman` | The podman binary. Set `CONTAINER_HOST` to use a remote podman service. |
-| `FACTORY_AGENTS_DIR` | unset | The factory's bundled agent material, mounted read-only into workers |
+| `FACTORY_AGENTS_DIR` | unset | Overrides the agent material baked into the worker image by mounting this directory read-only at `/factory-agents`. Unset uses the baked-in copy |
 | `FACTORY_WORKER_VOLUMES` | unset | Space-separated `--volume` values for every worker, such as `factory-nix:/nix` |
 | `GH_TOKEN` | unset | Read once at startup to give each existing GitHub project that token as its project token, when the secret store is available. Jobs and onboarding do not use it. Workers never get it. |
 | `FACTORY_GH` | `gh` | The GitHub CLI |

@@ -1100,6 +1100,28 @@ async fn a_package_failure_fails_the_run_with_the_packages_named() {
 }
 
 #[test]
+fn every_claude_run_passes_plugin_dir_and_only_a_configured_directory_mounts() {
+    for agents_dir in [None, Some(PathBuf::from("/srv/agents"))] {
+        let config = WorkerConfig {
+            agents_dir: agents_dir.clone(),
+            ..WorkerConfig::default()
+        };
+        for session in [
+            SessionRun::Start(SESSION.into()),
+            SessionRun::Resume(SESSION.into()),
+        ] {
+            let args = strings(&podman_args(
+                &config,
+                &worker_run(Path::new("/jobs/7"), session),
+            ));
+            assert_eq!(value_after(&args, "--plugin-dir"), "/factory-agents");
+            let mounted = args.iter().any(|arg| arg.ends_with(":/factory-agents:ro"));
+            assert_eq!(mounted, agents_dir.is_some(), "{args:?}");
+        }
+    }
+}
+
+#[test]
 fn a_later_run_resumes_the_session() {
     let args = strings(&podman_args(
         &WorkerConfig::default(),
@@ -1107,7 +1129,7 @@ fn a_later_run_resumes_the_session() {
     ));
     assert_eq!(value_after(&args, "--resume"), SESSION);
     assert!(!args.iter().any(|arg| arg == "--session-id"));
-    assert!(!args.iter().any(|arg| arg == "--plugin-dir"));
+    assert_eq!(value_after(&args, "--plugin-dir"), "/factory-agents");
 }
 
 #[tokio::test]
