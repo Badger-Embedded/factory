@@ -69,6 +69,8 @@ pub(crate) const SCHEMA_IN_PROMPT: &str = "This agent has no structured-output m
 /// run. See Job cost in the design doc.
 const COST_NOTE: &str = "Copilot runs are not counted in the job cost.";
 
+const WRITING_SKILL: &str = "Before you write a commit message, the pull request title and description, docs or a code comment, load the factory's unslop plugin skill and follow it. Where the repository's own writing rules conflict with it, the repository's rules win.";
+
 /// The review-method paragraph for a Copilot run. Every run passes
 /// `--plugin-dir`, so the wording names the skill rather than a path.
 const REVIEW_METHOD: &str = "The factory's review skill describes the method. The repository you \
@@ -87,6 +89,7 @@ impl AgentBackend for CopilotAgent {
         PromptStyle {
             rules_doc: Cli::Copilot.rules_doc(),
             review_method: REVIEW_METHOD,
+            writing_skill: WRITING_SKILL,
             schema_in_prompt: Some(SCHEMA_IN_PROMPT),
         }
     }

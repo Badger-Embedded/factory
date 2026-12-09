@@ -52,6 +52,12 @@ pub struct PromptStyle {
     /// factory's review skill through `--plugin-dir`, so its wording names the
     /// skill; Codex has no such flag, so its wording names the skill's path.
     pub review_method: &'static str,
+    /// The paragraph that tells a run that writes commits or pull request text to
+    /// load the factory's unslop skill, and says the repository's own writing
+    /// rules win on a conflict. Claude and Copilot name the plugin skill; Codex
+    /// names the skill's path so a repository skill called `unslop` does not
+    /// replace it.
+    pub writing_skill: &'static str,
     /// The instruction a prompt carries when the harness has no output-schema
     /// flag, so the agent must end with the JSON itself. [`prompt`](crate::prompt)
     /// writes this sentence, then the stage's schema, after the outcome
@@ -71,7 +77,8 @@ pub trait AgentBackend: Sync {
     fn credential(&self) -> Credential;
 
     /// The per-harness wording a prompt carries: the rules file this harness
-    /// reads and the sentence a review run follows to find its method. It keeps
+    /// reads, the sentence a review run follows to find its method and the
+    /// sentence a writing run follows to load the unslop skill. It keeps
     /// [`prompt`](crate::prompt) from naming a harness.
     fn prompt_style(&self) -> PromptStyle;
 

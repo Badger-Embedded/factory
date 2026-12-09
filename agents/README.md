@@ -27,6 +27,9 @@ schemas/quick-review.json    the quick review's score and review output schema
   run finds `review`, `comment-review` and `unslop` there without the
   `--plugin-dir` flag. Codex has no plugin manifest, so it reads only `skills/`.
 
+The stage prompts that write commits or pull request text tell the agent to
+load `unslop`, by the name each harness resolves.
+
 The skills name no single harness's rules file. Each reads the repository's
 agent instructions, `AGENTS.md` and `CLAUDE.md` where it carries them, and both
 when it has both.
