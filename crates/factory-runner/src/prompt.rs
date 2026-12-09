@@ -171,6 +171,12 @@ fn prompt_for(task: &Task, expect: Expect, agent: PromptTarget, picked: bool) ->
         Task::CheckDiff { diff, body } => return diff_prompt(diff, body, agent),
         Task::FindGaps { context } => return gaps_prompt(context, agent),
     };
+    let writes = matches!(expect, Expect::Commits | Expect::FixCi)
+        && !matches!(task, Task::Rebase { .. } | Task::MergeHead);
+    if writes {
+        text.push_str("\n\n");
+        text.push_str(style(agent).writing_skill);
+    }
     if picked && matches!(expect, Expect::Commits | Expect::FixCi) {
         text.push_str(if matches!(agent, PromptTarget::Agent(Agent::Codex)) {
             PICKED_RETURN_NOTE_STRICT

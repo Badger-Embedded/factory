@@ -10,9 +10,10 @@ use factory_core::{
 };
 use factory_runner::{
     AgentItem, Expect, LogLine, McpConfig, McpProxy, McpServerEntry, McpServerStatus,
-    McpUnavailable, PlacedFile, ProviderKind, ProviderTarget, ResultMessage, SessionRun,
-    StreamItem, WorkerConfig, WorkerRun, backend, event_from_result, job_prompt, parse_line,
-    place_files, place_images, podman_args, prompt, remove_container, run, show_files, show_images,
+    McpUnavailable, PlacedFile, PromptTarget, ProviderKind, ProviderTarget, ResultMessage,
+    SessionRun, StreamItem, WorkerConfig, WorkerRun, backend, event_from_result, job_prompt,
+    parse_line, place_files, place_images, podman_args, prompt, remove_container, run, show_files,
+    show_images,
 };
 use serde_json::{Value, json};
 
@@ -3089,4 +3090,113 @@ fn a_stacked_job_keeps_asking_for_a_title_and_description() {
     };
     let text = job_prompt(&stacked, &address, Expect::Commits, Agent::Claude, &[]);
     assert!(text.contains("write the title and description you return for the fixes"));
+}
+
+fn unslop_pr() -> PlannedPr {
+    PlannedPr {
+        title: "maestrod: add a reboot endpoint".into(),
+        summary: "POST /reboot".into(),
+        number: None,
+        description: None,
+        notes: None,
+    }
+}
+
+fn writing_runs() -> Vec<(Task, Expect)> {
+    vec![
+        (Task::Implement { pr: unslop_pr() }, Expect::Commits),
+        (Task::FixChecks { report: "r".into() }, Expect::Commits),
+        (Task::FixCi { log: "l".into() }, Expect::FixCi),
+        (
+            Task::AddressReview {
+                comments: "c".into(),
+            },
+            Expect::Commits,
+        ),
+        (
+            Task::Answer {
+                questions: vec![],
+                answers: vec![],
+            },
+            Expect::Commits,
+        ),
+        (
+            Task::Revise {
+                feedback: "f".into(),
+            },
+            Expect::Commits,
+        ),
+    ]
+}
+
+#[test]
+fn a_writing_prompt_names_the_unslop_skill_for_each_agent() {
+    let codex_path = "/factory-agents/skills/unslop/SKILL.md";
+    for (task, expect) in writing_runs() {
+        let claude = prompt(&task, expect, Agent::Claude);
+        assert!(claude.contains("factory:unslop"), "{task:?}");
+        assert!(!claude.contains(codex_path));
+        assert!(claude.contains("the repository's rules win"));
+
+        let copilot = prompt(&task, expect, Agent::Copilot);
+        assert!(
+            copilot.contains("the factory's unslop plugin skill"),
+            "{task:?}"
+        );
+        assert!(!copilot.contains(codex_path));
+
+        let codex = prompt(&task, expect, Agent::Codex);
+        assert!(codex.contains(codex_path), "{task:?}");
+        assert!(!codex.contains("factory:unslop"));
+    }
+}
+
+#[test]
+fn a_provider_prompt_carries_the_unslop_wording_of_its_cli() {
+    let task = Task::Implement { pr: unslop_pr() };
+    let codex = prompt(&task, Expect::Commits, PromptTarget::Provider(Cli::Codex));
+    assert!(codex.contains("/factory-agents/skills/unslop/SKILL.md"));
+    let claude = prompt(
+        &task,
+        Expect::Commits,
+        PromptTarget::Provider(Cli::ClaudeCode),
+    );
+    assert!(claude.contains("factory:unslop"));
+}
+
+#[test]
+fn the_other_prompts_do_not_mention_unslop() {
+    let cases = [
+        (
+            Task::Clarify {
+                request: "r".into(),
+            },
+            Expect::Clarify,
+        ),
+        (Task::WriteSpec, Expect::Spec),
+        (Task::WritePlan, Expect::Plan),
+        (Task::Review, Expect::Review),
+        (Task::QuickReview, Expect::QuickReview),
+        (Task::AnalyzeFailure { log: "l".into() }, Expect::Commits),
+        (
+            Task::Rebase {
+                base: "main".into(),
+            },
+            Expect::Commits,
+        ),
+        (Task::MergeHead, Expect::Commits),
+        (
+            Task::Answer {
+                questions: vec![],
+                answers: vec![],
+            },
+            Expect::Clarify,
+        ),
+    ];
+    for agent in [Agent::Claude, Agent::Codex, Agent::Copilot] {
+        for (task, expect) in &cases {
+            let text = prompt(task, *expect, agent);
+            assert!(!text.contains("unslop"), "{agent:?} {task:?}");
+        }
+    }
 }
