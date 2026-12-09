@@ -75,8 +75,6 @@ const SCHEMA_FILE: &str = "output-schema.json";
 /// arguments and the log.
 const MCP_TOKEN_ENV: &str = "FACTORY_MCP_TOKEN";
 
-/// The writing-skill paragraph for a Codex run. It names the skill's path to keep
-/// the run off a repository skill called `unslop`.
 const WRITING_SKILL: &str = "Before you write a commit message, the pull request title and description, docs or a code comment, follow /factory-agents/skills/unslop/SKILL.md, not any skill named unslop in the repository. Where the repository's own writing rules conflict with it, the repository's rules win.";
 
 /// The review-method paragraph for a Codex run. Codex has no `--plugin-dir`

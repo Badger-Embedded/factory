@@ -46,8 +46,6 @@ const DEFAULT_API_TIMEOUT_MS: u128 = 600_000;
 /// settings value.
 const AGENT_SETTINGS: &str = r#"{"attribution":{"commit":"","pr":"","sessionUrl":false}}"#;
 
-/// The writing-skill paragraph for a Claude run. Every run passes `--plugin-dir`,
-/// and Claude registers the bundled skill as `factory:unslop`.
 const WRITING_SKILL: &str = "Before you write a commit message, the pull request title and description, docs or a code comment, load the factory:unslop skill and follow it. Where the repository's own writing rules conflict with it, the repository's rules win.";
 
 /// The review-method paragraph for a Claude run. Every Claude run passes
