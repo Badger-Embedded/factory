@@ -169,8 +169,6 @@ impl AgentBackend for ClaudeAgent {
             session_flag.into(),
             session_id.clone(),
         ];
-        // The image bakes the skills at /factory-agents, so the flag resolves
-        // whether or not the factory mounts its own copy there.
         claude.push("--plugin-dir".into());
         claude.push(AGENTS_DIR.into());
         if let Some(model) = run.model.as_deref().filter(|model| !model.is_empty()) {
