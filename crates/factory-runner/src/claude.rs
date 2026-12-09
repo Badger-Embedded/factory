@@ -46,9 +46,8 @@ const DEFAULT_API_TIMEOUT_MS: u128 = 600_000;
 /// settings value.
 const AGENT_SETTINGS: &str = r#"{"attribution":{"commit":"","pr":"","sessionUrl":false}}"#;
 
-/// The review-method paragraph for a Claude run. Claude loads the factory's
-/// review skill through `--plugin-dir`, so the wording names the skill rather
-/// than a path.
+/// The review-method paragraph for a Claude run. Every Claude run passes
+/// `--plugin-dir`, so the wording names the review skill rather than a path.
 const REVIEW_METHOD: &str = "The factory's review skill describes the method. The repository you \
      are reviewing may carry its own review, lint or project skills; use them, since they know \
      rules this prompt does not.\n\n";
@@ -149,7 +148,7 @@ impl AgentBackend for ClaudeAgent {
         }
     }
 
-    fn command(&self, config: &WorkerConfig, run: &WorkerRun) -> Vec<OsString> {
+    fn command(&self, _config: &WorkerConfig, run: &WorkerRun) -> Vec<OsString> {
         let (session_flag, session_id) = match &run.session {
             SessionRun::Start(id) => ("--session-id", id),
             SessionRun::Resume(id) => ("--resume", id),
@@ -170,10 +169,8 @@ impl AgentBackend for ClaudeAgent {
             session_flag.into(),
             session_id.clone(),
         ];
-        if config.agents_dir.is_some() {
-            claude.push("--plugin-dir".into());
-            claude.push(AGENTS_DIR.into());
-        }
+        claude.push("--plugin-dir".into());
+        claude.push(AGENTS_DIR.into());
         if let Some(model) = run.model.as_deref().filter(|model| !model.is_empty()) {
             claude.push("--model".into());
             claude.push(model.into());
